@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>EFG Prime Time 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* EFG Prime Time 2026: built from RAD Prime Time. One fixed TV on the left; the picture changes as you scroll. */
+:root{--wall:#e8ddd4;--wall2:#e8ddd4;--floor:#333b57;--ink:#1f2d3a;--muted:#5b6672;--line:#cfc4b2;--card:#f4eee4;--accent:#d8342c;--ok:#1f7a5a;--no:#b3261e;--rail:84px;--fl:68%;--sh:min(88vh,62vw);--bh:44svh}
+*{box-sizing:border-box;min-width:0}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+
+/* room */
+.room{position:fixed;top:0;bottom:0;left:0;width:56%;z-index:0;box-shadow:inset -1px 0 0 rgba(31,45,58,.08);background:linear-gradient(180deg,var(--wall) 0,var(--wall2) var(--fl),var(--floor) var(--fl),var(--floor) 100%)}
+.room::after{content:"";position:absolute;left:0;right:0;top:var(--fl);bottom:0;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* rail + mobile bar */
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);display:flex;align-items:flex-start;padding-top:12vh;justify-content:center;z-index:5}
+.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rail a{display:flex;align-items:center;gap:10px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.04em;color:var(--muted);text-decoration:none;padding:4px 10px;font-variant-numeric:tabular-nums}
+.rail a::before{content:"";width:14px;height:2px;background:var(--line);transition:width .25s,background .25s}
+.rail a.on{color:var(--accent)}.rail a.on::before{width:26px;background:var(--accent)}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:6;display:none;background:var(--wall);border-bottom:1px solid var(--line);padding:0 16px}
+.topbar .row{display:flex;justify-content:space-between;align-items:center;height:40px;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;margin:0}
+.topbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:12px}
+.topbar b{flex:none;color:var(--accent);font-variant-numeric:tabular-nums}
+.topbar .bar{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent);transition:width .2s}
+
+/* stage + TV */
+.stage{position:fixed;z-index:1;top:0;bottom:0;left:0;width:56%;pointer-events:none}
+.stage{overflow:hidden}
+.scene{position:absolute;left:calc(50% + var(--rail) / 2);height:var(--sh);aspect-ratio:3/2;transform:translateX(-50%);top:calc(var(--fl) - var(--sh) * .6382);pointer-events:auto}
+.scene>img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.screen{position:absolute;left:24.491%;top:31.667%;width:37.963%;height:42.569%;overflow:hidden;background:#0b0f18;container-type:size;-webkit-mask:url(screenmask.png) center/100% 100% no-repeat;mask:url(screenmask.png) center/100% 100% no-repeat}
+.layer{position:absolute;inset:0}
+.art{transition:filter .3s}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.cbars{opacity:0}
+.screen.tuning .cbars{opacity:1}
+.scan{background:repeating-linear-gradient(180deg,rgba(0,0,0,.22) 0 2px,transparent 2px 4px);mix-blend-mode:multiply;pointer-events:none}
+.vig{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.6) 100%);pointer-events:none}
+.glare{background:linear-gradient(125deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.05) 28%,transparent 40%);pointer-events:none}
+.osd{position:absolute;top:8%;right:10%;font:7cqw/1 VT323,monospace;color:#7dff8a;text-shadow:0 0 6px rgba(125,255,138,.8);opacity:0;transition:opacity .2s;pointer-events:none}
+.osd.show{opacity:1}
+
+/* title cards drawn on the screen */
+.tc{position:absolute;inset:0;display:grid;place-items:center;background:var(--g);color:var(--fg);text-align:center;overflow:hidden}
+.tc svg.mo{position:absolute;inset:0;width:100%;height:100%;color:var(--ac);opacity:.55}
+.tc h3{position:relative;margin:0;padding:0 10%;font:800 var(--fs,13cqw)/.9 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--fg);text-shadow:0 0 1.5cqw var(--ac),0 0 5cqw var(--ac);text-wrap:balance}
+.tc p{position:absolute;bottom:9%;left:0;right:0;margin:0;font:700 4.4cqw "Barlow Condensed",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--fg);opacity:.75}
+.bars{position:absolute;inset:0;display:grid;grid-template-rows:68% 8% 24%}
+.bars div{display:flex}.bars span{flex:1}
+
+/* content */
+main{position:relative;z-index:2;margin-left:56%}
+.ch{min-height:100svh;scroll-snap-align:start;display:flex;align-items:center;padding:clamp(56px,9vh,104px) max(24px,4vw)}
+.wrap{width:100%;max-width:620px}
+.kicker{font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+.kicker small{display:block;margin-top:4px;font-size:13px;letter-spacing:.12em;color:var(--muted)}
+h1.hero{font:800 clamp(4rem,9vw,8rem)/.85 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 18px;letter-spacing:-.01em}
+h1.hero em{font-style:normal;color:var(--accent);display:block}
+.tag{font-style:italic;color:var(--muted);font-size:18px;margin:0 0 12px;max-width:32em}
+.updated{color:var(--muted);font-size:14px;margin:0 0 18px}
+.cue{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--wall);cursor:pointer;font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.cue svg{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(3px)}}
+.pill{display:inline-block;background:var(--ink);color:var(--wall);font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.06em;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+h2{font:800 clamp(2.2rem,4.2vw,3.4rem)/1.02 "Barlow Condensed",sans-serif;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+.lead{font-size:clamp(1.05rem,1.6vw,1.25rem);color:var(--muted);margin:0 0 22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:20px 28px}
+.big{font:800 clamp(2.8rem,5vw,4.2rem)/1 "Barlow Condensed",sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}
+.sh{display:flex;align-items:center;gap:12px}
+.sh .ic{width:clamp(34px,3.4vw,46px);height:clamp(34px,3.4vw,46px);flex:none;color:var(--ink)}
+.stat p{margin:4px 0 0;color:var(--muted);font-weight:500;font-size:15px;line-height:1.4}
+.show h2{font-size:clamp(2.6rem,5vw,4.2rem);margin-bottom:8px}
+.yr{display:inline-block;margin-left:10px;padding:1px 8px;border:1.5px solid currentColor;border-radius:4px;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.08em;vertical-align:2px}
+.desc{margin:0 0 14px;font-size:clamp(1.05rem,1.5vw,1.2rem);line-height:1.5;max-width:34em}
+.hint{margin:0 0 16px;padding:10px 14px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 8px 8px 0;font-size:16px;max-width:34em}
+.hint b{color:var(--accent)}
+.hint{display:flex;gap:12px;align-items:flex-start}
+.hint .skull{flex:none;width:30px;height:30px;color:var(--accent);margin-top:-2px}
+.meta{margin:0 0 22px;font-size:18px;color:var(--muted)}
+.meta b{color:var(--ink)}
+label.g{display:block;font-weight:600;color:var(--muted);margin-bottom:6px}
+select option{background:var(--card);color:var(--ink)}
+select option:disabled{color:#cbc3b8}
+select{font:600 17px Barlow,sans-serif;min-height:52px;width:100%;max-width:400px;padding:8px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink)}
+select.ok{border-color:var(--ok)}
+.vh{position:absolute!important;width:1px!important;height:1px!important;opacity:0;pointer-events:none}
+.kpick{position:relative;max-width:400px}
+.kbtn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 12px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:600 17px/1.35 Barlow,sans-serif;text-align:left;cursor:pointer}
+.kbtn::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px)}
+.kpick.ok .kbtn{border-color:var(--ok)}
+.klist{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:20;margin:0;padding:6px;list-style:none;max-height:min(60vh,420px);overflow:auto;background:var(--card);border:2px solid var(--ink);border-radius:10px;box-shadow:0 12px 30px rgba(31,45,58,.25)}
+.klist li{padding:9px 10px;border-radius:6px;font:500 16px/1.35 Barlow,sans-serif;cursor:pointer}
+.klist li:hover,.klist li.act{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.klist li[aria-selected=true]{font-weight:700}
+details{margin-top:18px;font-size:15px;color:var(--muted)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+input[type=file]{font:15px Barlow,sans-serif;min-height:44px;max-width:400px;width:100%;padding:8px;border:2px dashed var(--line);border-radius:10px;background:var(--card)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+.final .fl{margin:0;font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fs{font:800 clamp(5rem,12vw,9rem)/.9 "Barlow Condensed",sans-serif;color:var(--accent);font-variant-numeric:tabular-nums}
+.fs span{color:var(--ink);font-size:.5em}
+.fm{margin:8px 0 0;font-size:clamp(1.1rem,2vw,1.5rem);font-weight:600}
+.reveal{margin-top:32px;padding-top:24px;border-top:2px solid var(--line)}
+.showbtn{min-height:56px;padding:0 28px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:800 20px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.key{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:10px}
+.k{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.kn{font:800 18px "Barlow Condensed",sans-serif;color:var(--muted)}
+.kt{display:flex;flex-direction:column;color:var(--muted);font-size:14px;line-height:1.3}
+.kt b{color:var(--ink);font-size:17px}
+.kw{font:800 clamp(1.2rem,2vw,1.6rem) "Barlow Condensed",sans-serif;color:var(--accent);white-space:nowrap}
+.kg{font-size:14px;color:var(--muted);white-space:nowrap;min-width:6.5em;text-align:right}
+.kg.y{color:var(--ok)}.kg.n{color:var(--no)}
+
+@media(max-width:860px){
+  :root{--sh:min(104vw,62svh);--fl:calc(40px + var(--bh) - var(--sh) * .86 + var(--sh) * .6382)}
+  .rail{display:none}.topbar{display:block}
+  .room{bottom:auto;width:100%;height:calc(40px + var(--bh));z-index:3}
+  html{scroll-padding-top:calc(40px + var(--bh))}
+  .stage{left:0;width:100%;top:40px;bottom:auto;height:var(--bh);z-index:4}
+  .scene{left:50%;top:calc(var(--bh) - var(--sh) * .86)}
+  body{background:var(--wall)}
+  main{margin-left:0;padding-top:calc(40px + var(--bh))}
+  .ch{min-height:62svh;padding:32px 20px 48px}
+    .k{grid-template-columns:minmax(0,1fr) auto}.kn{display:none}.kg{grid-column:1/-1;text-align:left}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.knob{transition:none}.cue svg{animation:none}}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"></div>
+<nav class="rail" aria-label="Chapters"><ol id="rail"></ol></nav>
+<div class="topbar"><p class="row"><span id="tbl">EFG Prime Time</span><b id="tbn">Intro</b></p><div class="bar" id="tbar"></div></div>
+
+<div class="stage">
+  <div class="scene">
+    <img src="tv.jpg" alt="">
+    <div class="screen" id="screen" role="img" aria-label="TV screen">
+      <div class="layer art" id="art"></div>
+      <div class="layer cbars" id="cbars"></div>
+      <div class="layer scan"></div><div class="layer vig"></div><div class="layer glare"></div>
+      <div class="osd" id="osd">CH 01</div>
+    </div>
+  </div>
+</div>
+
+<main id="main">
+  <section class="ch" id="intro">
+    <div class="wrap">
+      <p class="kicker">Oakland Unified School District<small>Environment, Food &amp; Garden</small></p>
+      <h1 class="hero">EFG Prime Time <em>2026</em></h1>
+      <p class="tag">A baking tent, a school for weapons, a deadly reaping and a wish gone wrong. Every pick on this channel is someone's favorite watch of the year. Scroll to change the channel and guess who chose it.</p>
+      <p class="updated">Last updated November 27, 2026</p>
+      <button class="cue" id="start" type="button"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Turn it on</button>
+    </div>
+  </section>
+  <section class="ch" id="facts">
+    <div class="wrap">
+      <span class="pill">Tonight's lineup</span>
+      <h2 id="factsH"></h2>
+      <p class="lead">Before you guess, here's what the EFG team's watchlist looks like together.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+  <div id="shows"></div>
+  <section class="ch" id="results">
+    <div class="wrap">
+      <span class="pill">Results</span>
+      <h2>How did you do?</h2>
+      <div class="final"><p class="fl">Your score</p><div class="fs" id="fs"></div><p class="fm" id="fm"></p></div>
+      <div class="reveal">
+        <p class="lead" id="scoreLine">Want to see who picked what?</p>
+        <button class="showbtn" id="showAns" type="button">Show the answers</button>
+        <ol class="key" id="key"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const people=["Abby","Annysa","Desiny","Gemma","Samantha","Sarah","Tova"];
+/* img: put an image file name here (e.g. "tv1.jpg") to show it on the TV instead of the drawn title card */
+const shows=[
+  {title:"The Hunger Games: Sunrise on the Reaping",img:"sunrise.jpg",pos:"40% 35%",movie:true,desc:"Twenty-four years before Katniss, the 50th Hunger Games is a Quarter Quell with twice the usual number of tributes, and a teenage Haymitch Abernathy's name is drawn in District 12.",net:"Movie",date:"November 20, 2026",year:2026,answer:"Gemma",mo:"target",g:"linear-gradient(175deg,#e8a33c,#b4461b 50%,#2a0d06)",fg:"#fff4e0",ac:"#ffd27a"},
+  {title:"The Great British Bake Off",img:"bake-off.jpg",pos:"50% 50%",desc:"A tent full of amateur home bakers in the English countryside takes on a new set of baking challenges every week, all hoping to be named the best.",net:"BBC Two, then Channel 4",date:"August 17, 2010",year:2010,answer:"Abby",mo:"house",g:"linear-gradient(170deg,#f7d9e3,#e48aa6 55%,#7a2f4a)",fg:"#fff",ac:"#ffe28a"},
+  {title:"Obsession",img:"obsession.jpg",pos:"50% 50%",movie:true,desc:"A young man who's secretly in love with his friend makes a wish that she'll love him back. It works a little too well.",net:"Movie",date:"May 15, 2026",year:2026,answer:"Sarah",mo:"eclipse",g:"radial-gradient(circle at 50% 40%,#3a0610,#0a0204 70%)",fg:"#ffd6dc",ac:"#ff2a4a"},
+  {title:"Soul Eater",img:"soul-eater.jpg",pos:"50% 40%",desc:"An anime series. At a school run by Death himself, students pair up with partners who can turn into weapons, hunting down evil souls to forge a weapon worthy of their headmaster.",net:"TV Tokyo",date:"April 7, 2008",year:2008,answer:"Desiny",mo:"moon",g:"linear-gradient(170deg,#1b1b1b,#3d0d12 55%,#0a0a0a)",fg:"#fff",ac:"#ff4a3c"},
+  {title:"You Can See Everything",img:"you-can-see-everything.jpg",pos:"62% 40%",movie:true,desc:"A documentary. Weeks before a notorious Silicon Valley founder reports to prison, she lets a film crew follow her every move. What starts as a simple portrait gets much, much stranger.",net:"Movie",date:"October 16, 2026",year:2026,answer:"Tova",mo:"grid",g:"linear-gradient(180deg,#5a5a5a,#1c1c1c)",fg:"#fff",ac:"#e9e4da"},
+  {title:"Adults",img:"adults.jpg",pos:"50% 45%",desc:"A comedy. Five twenty-something friends share a house in Queens and try to figure out how to be grown-ups, with mixed results.",net:"FX",date:"May 28, 2025",year:2025,answer:"Annysa",mo:"city",g:"linear-gradient(170deg,#ffd84a,#f08a2b 60%,#5a2a12)",fg:"#1a1206",ac:"#2b1a0e"},
+  {title:"The Body",img:"the-body.jpg",pos:"55% 35%",desc:"A horror series. In 2004, a Catholic girls' school dance team's secret initiation goes horribly wrong, and the fallout spreads through the whole community.",net:"Netflix",date:"November 11, 2026",year:2026,answer:"Samantha",mo:"rain",g:"radial-gradient(circle at 50% 35%,#2b2340,#0b0912 75%)",fg:"#efe9ff",ac:"#c9b6ff"},
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const W=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen"];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* motifs drawn behind the title cards (viewBox 400x280) */
+const MO={
+ rings:'<g fill="none" stroke="currentColor">'+[30,60,90,120,150,180].map((r,i)=>`<circle cx="200" cy="140" r="${r}" stroke-width="${6-i*.7}"/>`).join('')+'</g>',
+ eclipse:'<circle cx="200" cy="140" r="92" fill="currentColor"/><circle cx="222" cy="128" r="88" fill="#07080f"/>',
+ target:'<g fill="none" stroke="currentColor" stroke-width="3"><circle cx="200" cy="140" r="110"/><circle cx="200" cy="140" r="60"/><path d="M200 10V270M40 140H360"/></g>',
+ moon:'<circle cx="300" cy="80" r="44" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="4">'+[200,222,244,266].map(y=>`<path d="M0 ${y} q50 -14 100 0 t100 0 t100 0 t100 0"/>`).join('')+'</g><path d="M70 200 V120 h14 v80 M64 120 h26 l-13 -18z" fill="currentColor"/>',
+ city:'<g fill="currentColor">'+[[20,150,40],[64,110,34],[102,170,30],[136,60,52],[192,130,36],[232,90,44],[280,150,34],[318,120,40],[362,160,38]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${280-y}"/>`).join('')+'</g>',
+ dove:'<path fill="currentColor" d="M120 170 C160 120 210 110 250 120 C280 90 320 80 350 86 C320 100 300 116 292 132 C320 140 336 160 340 180 C300 168 270 170 240 186 C200 206 160 200 120 170Z"/>',
+ grid:'<g fill="currentColor" opacity=".55">'+Array.from({length:30},(_,k)=>`<rect x="${12+(k%6)*64}" y="${12+Math.floor(k/6)*52}" width="56" height="44" rx="3"/>`).join('')+'</g>',
+ sword:'<g fill="currentColor"><path d="M196 20 h8 l6 170 h-20z"/><rect x="160" y="188" width="80" height="12" rx="4"/><rect x="194" y="200" width="12" height="40"/><circle cx="200" cy="248" r="10"/></g>',
+ sun:'<circle cx="200" cy="200" r="90" fill="currentColor"/><g fill="#3d1a4f" opacity=".7">'+[0,1,2,3,4].map(k=>`<rect x="100" y="${176+k*16}" width="200" height="${4+k*1.5}"/>`).join('')+'</g>',
+ house:'<g fill="currentColor"><path d="M80 170 L200 70 L320 170 Z"/><rect x="110" y="168" width="180" height="90"/></g><path fill="#fff" opacity=".9" d="M200 150 c-14 -22 -44 -8 -30 14 l30 28 l30 -28 c14 -22 -16 -36 -30 -14z"/>',
+ rain:'<g stroke="currentColor" stroke-width="3" opacity=".7">'+Array.from({length:40},(_,k)=>{const x=(k*53)%420,y=(k*37)%280;return `<path d="M${x} ${y} l-10 26"/>`}).join('')+'</g>'
+};
+function card(s){
+  if(s.img)return s.fit==="contain"?`<img src="${esc(s.img)}" alt="" style="position:absolute;inset:0;filter:blur(14px) brightness(.6);transform:scale(1.2)"><img src="${esc(s.img)}" alt="" style="position:absolute;inset:0;object-fit:contain">`:`<img src="${esc(s.img)}" alt="" style="object-position:${s.pos||"50% 50%"}">`;
+  const L=s.title.length,w=Math.max(...s.title.split(' ').map(x=>x.length)),fs=Math.min(L>22?10.5:L>11?15:19,80/(w*.62)).toFixed(1)+'cqw';
+  return `<div class="tc" style="--g:${s.g};--fg:${s.fg};--ac:${s.ac};--fs:${fs}"><svg class="mo" viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${MO[s.mo]||''}</svg><h3>${esc(s.title)}</h3>${s.note?`<p>${esc(s.note)}</p>`:''}</div>`;
+}
+const BARS=`<div class="bars"><div>${["#c0c0c0","#c0c000","#00c0c0","#00c000","#c000c0","#c00000","#0000c0"].map(c=>`<span style="background:${c}"></span>`).join('')}</div><div>${["#0000c0","#131313","#c000c0","#131313","#00c0c0","#131313","#c0c0c0"].map(c=>`<span style="background:${c}"></span>`).join('')}</div><div>${["#00214c","#fff","#32006a","#131313","#090909","#131313","#1d1d1d","#131313"].map(c=>`<span style="background:${c}"></span>`).join('')}</div></div>`;
+const SPECIAL={
+  intro:`<div class="tc" style="--g:radial-gradient(circle at 50% 45%,#1d2a52,#070b18 75%);--fg:#fff;--ac:#d8342c;--fs:17cqw"><h3>EFG<br>Prime Time</h3><p>Channel 2026</p></div>`,
+  facts:`<div class="tc" style="--g:linear-gradient(160deg,#1d2a52,#070b18);--fg:#fff;--ac:#d8342c;--fs:15cqw"><h3>Tonight's<br>lineup</h3><p>${shows.length} channels</p></div>`,
+  results:`<div class="tc" style="--g:#05070d;--fg:#fff;--ac:#d8342c;--fs:13cqw"><h3>Thanks for<br>watching</h3><p>EFG · 2026</p></div>`
+};
+
+/* facts */
+const yrs=shows.map(s=>s.year),lo=Math.min(...yrs),hi=Math.max(...yrs);
+const nets={};shows.forEach(s=>{const n=s.net.split(',')[0];nets[n]=(nets[n]||0)+1});
+const netMax=Math.max(...Object.values(nets)),topN=Object.keys(nets).filter(k=>nets[k]===netMax);
+const oldest=shows.find(s=>s.year===lo);
+$('factsH').textContent=`${cap(W[shows.length]||shows.length)} picks. ${hi-lo} years of TV and movies. Something for everyone.`;
+const IC={
+ hour:'<path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z"/>',
+ cal:'<path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/><path d="M11 15h1"/><path d="M12 15v3"/>',
+ spy:'<path d="M3 11h18"/><path d="M5 11v-4a3 3 0 0 1 3 -3h8a3 3 0 0 1 3 3v4"/><path d="M4 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M10 17h4"/>',
+ tv:'<path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9z"/><path d="M16 3l-4 4l-4 -4"/>',
+ dragon:'<path d="M10.706 8.849l-5.706 -3.301l-2 6.452l3.5 -1.973l.5 2.973l3.555 -1.385"/><path d="M15 9c0 3.5 4 3 4 7c0 3 -3 5 -5.5 5s-6 -.5 -6.5 -5c2 2 6.592 3.043 7.5 1c1.094 -2.461 -4 -3.459 -4 -6.5c0 -2.062 .5 -2.5 1.8 -3.2"/><path d="M18 6a3 3 270 1 0 -3 3h5l1 -3h-3"/><path d="M15 3h-8l5 3"/>',
+ ghost:'<path d="M5 11a7 7 0 0 1 14 0v7a1.78 1.78 0 0 1 -3.1 1.4a1.65 1.65 0 0 0 -2.6 0a1.65 1.65 0 0 1 -2.6 0a1.65 1.65 0 0 0 -2.6 0a1.78 1.78 0 0 1 -3.1 -1.4v-7"/><path d="M10 10l.01 0"/><path d="M14 10l.01 0"/><path d="M10 14a3.5 3.5 0 0 0 4 0"/>',
+ quiz:'<path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/>'
+};
+const stat=(n,t,ic)=>`<div class="stat"><div class="sh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[ic]}</svg><div class="big">${n}</div></div><p>${t}</p></div>`;
+$('stats').innerHTML=[
+  stat(hi-lo,`years between the oldest pick (${lo}) and the newest (${hi})`,'hour'),
+  stat(shows.filter(s=>s.year===hi).length,`picks from ${hi}, two of them only out for a few weeks`,'cal'),
+  stat(shows.filter(s=>!s.movie).length,`TV shows and ${shows.filter(s=>s.movie).length} movies on the same channel tonight`,'tv'),
+  stat(2,'horror picks: one wish and one initiation, both gone wrong','ghost'),
+  stat(1,'baking show, one anime and one trip back to Panem','dragon')
+].join('');
+
+/* show sections */
+const opts='<option value="">Choose a person…</option>'+people.map(p=>`<option>${esc(p)}</option>`).join('');
+const KN={Juan:"Juan Du of House RAD, First of Her Name, Executive Director, Queen of the Data Realm, Drinker of Boba, Listener of Planet Money, Slayer of Dirty Data, and Statistician of the Old Ways",Thuy:"Thuy, House Assessment and Hand of the Queen",Justin:"Justin, House Assessment",Linh:"Linh, House Assessment",Christina:"Christina, House Research and Hand of the Queen"};
+const kname=p=>KN[p]||`${p}, House Data`;
+const kopts='<option value="">Choose a person…</option>'+people.map(p=>`<option value="${esc(p)}">${esc(kname(p))}</option>`).join('');
+const kpick=i=>`<div class="kpick" data-for="g${i}"><button type="button" class="kbtn" aria-haspopup="listbox" aria-expanded="false"><span>Choose a person…</span></button><ul class="klist" role="listbox" tabindex="-1" hidden>${people.map(p=>`<li role="option" data-v="${esc(p)}">${esc(kname(p))}</li>`).join('')}</ul></div>`;
+const jopts='<option value="">Choose a person…</option>'+people.map(p=>`<option value="${esc(p)}">Who is ${esc(p)}?</option>`).join('');
+$('shows').innerHTML=shows.map((s,i)=>`
+<section class="ch show" id="show-${i+1}">
+ <div class="wrap">
+  <span class="pill">Channel ${String(i+1).padStart(2,'0')} of ${shows.length}</span>
+  <h2>${esc(s.title)}<span class="yr">${s.year}</span></h2>
+  <p class="desc">${esc(s.desc||"")}</p>${s.hint?`<p class="hint"><svg class="skull" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.986 3.51a9 9 0 1 0 1.514 16.284c2.489 -1.437 4.181 -3.978 4.5 -6.794"/><path d="M10 10h.01"/><path d="M14 8h.01"/><path d="M12 15c1 -1.333 2 -2 3 -2"/><path d="M20 9v.01"/><path d="M20 6a2.003 2.003 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg><span><b>Hint:</b> ${esc(s.hint)}</span></p>`:""}
+  <p class="meta"><b>${esc(s.net)}</b>${s.note?` · ${esc(s.note)}`:''}<br>${s.movie?'Released':'Premiered'} ${esc(s.date)}</p>
+  <label class="g" for="g${i}">Whose favorite watch is this?</label>
+  ${s.title==="A Knight of the Seven Kingdoms"?`<select id="g${i}" data-i="${i}" class="vh" tabindex="-1" aria-hidden="true">${kopts}</select>${kpick(i)}`:`<select id="g${i}" data-i="${i}">${s.title==="Jeopardy!"?jopts:opts}</select>`}
+ </div>
+</section>`).join('');
+
+/* TV: color bars, beep, tuning */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('cbars').innerHTML=BARS;
+let sound=false,ac=null;
+function hiss(){if(!sound)return;try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const t=ac.currentTime;
+  /* soft UI tick: a short damped tone plus a tiny filtered noise transient */
+  const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(1650,t);o.frequency.exponentialRampToValueAtTime(1100,t+.04);
+  og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.09,t+.002);og.gain.exponentialRampToValueAtTime(.0005,t+.05);
+  o.connect(og).connect(ac.destination);o.start(t);o.stop(t+.06);
+  const n=Math.floor(ac.sampleRate*.012),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,3);
+  const src=ac.createBufferSource(),bp=ac.createBiquadFilter(),ng=ac.createGain();bp.type='bandpass';bp.frequency.value=3000;bp.Q.value=1.2;ng.gain.value=.12;
+  src.buffer=buf;src.connect(bp).connect(ng).connect(ac.destination);src.start(t);
+}catch(e){}}
+const unlock=()=>{if(sound)return;sound=true;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
+['pointerdown','keydown','touchend'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true}));
+let curKey=null,osdT=null,tuneT=null,raf=0;
+const contentFor=k=>typeof k==='number'?card(shows[k]):SPECIAL[k];
+function tune(k,chan,label){
+  if(k===curKey)return;curKey=k;
+  const scr=$('screen');scr.setAttribute('aria-label','TV showing '+label);
+  const osd=$('osd');osd.textContent=typeof k==='number'?'CH '+String(chan).padStart(2,'0'):k==='results'?'OFF AIR':'CH 00';
+  osd.classList.add('show');clearTimeout(osdT);osdT=setTimeout(()=>osd.classList.remove('show'),1800);
+  if(reduce){$('art').innerHTML=contentFor(k);return}
+  hiss();scr.classList.add('tuning');
+  clearTimeout(tuneT);setTimeout(()=>{$('art').innerHTML=contentFor(curKey)},300);tuneT=setTimeout(()=>scr.classList.remove('tuning'),650);
+}
+$('art').innerHTML=SPECIAL.intro;curKey='intro';
+
+/* guesses + score */
+const state=shows.map(()=>'');
+function greyTaken(){const sels=[...document.querySelectorAll('select[data-i]')],taken=new Set(sels.map(x=>x.value).filter(Boolean));
+  sels.forEach(x=>[...x.options].forEach(o=>{if(o.value)o.disabled=taken.has(o.value)&&o.value!==x.value}))}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.tagName==='SELECT'&&t.dataset.i){const i=+t.dataset.i;state[i]=t.value;t.classList.toggle('ok',!!t.value);greyTaken();score();if($('key').children.length)tally()}
+  if(t.type==='file'&&t.files[0]){const i=+t.dataset.i;shows[i].img=URL.createObjectURL(t.files[0]);if(curKey===i)$('art').innerHTML=card(shows[i])}
+});
+function score(){
+  const n=shows.length,picked=state.filter(Boolean).length,ok=shows.filter((s,i)=>state[i]===s.answer).length;
+  const msg=ok===n?'Perfect score. You really know this team.':ok>=n*.7?'Impressive. You know your coworkers well.':ok>=n*.4?'Not bad. A few plot twists in there.':ok>0?'This team kept you guessing.':'Zero! This team is full of surprises.';
+  $('fs').innerHTML=`${ok}<span>/${n}</span>`;
+  $('fm').textContent=!picked?'No guesses yet. Scroll up and pick someone for each show.':picked<n?`${msg} (${n-picked} still unguessed.)`:msg;
+}
+function tally(){
+  score();$('scoreLine').textContent="Here's who picked what.";
+  $('key').innerHTML=shows.map((s,i)=>{const g=state[i],hit=g===s.answer;
+    return `<li class="k"><span class="kn">${String(i+1).padStart(2,'0')}</span><span class="kt"><b>${esc(s.title)}</b>${esc(s.net)} · ${s.year}</span><span class="kw">${esc(s.answer)}</span><span class="kg ${g?(hit?'y':'n'):''}">${g?(hit?'✓ ':'✗ ')+esc(g):'No guess'}</span></li>`}).join('');
+}
+$('showAns').addEventListener('click',e=>{tally();e.target.remove()});
+$('start').addEventListener('click',()=>$('facts').scrollIntoView({behavior:reduce?'auto':'smooth'}));
+
+/* custom picker (Knight slide) */
+document.querySelectorAll('.kpick').forEach(kp=>{
+  const sel=$(kp.dataset.for),btn=kp.querySelector('.kbtn'),list=kp.querySelector('.klist'),items=[...list.children];let act=-1;
+  const open=o=>{list.hidden=!o;btn.setAttribute('aria-expanded',o);if(o){act=Math.max(0,items.findIndex(li=>li.dataset.v===sel.value));mark();list.focus()}};
+  const mark=()=>items.forEach((li,k)=>{li.classList.toggle('act',k===act);if(k===act)li.scrollIntoView({block:'nearest'})});
+  const choose=li=>{sel.value=li.dataset.v;sel.dispatchEvent(new Event('change',{bubbles:true}));btn.firstElementChild.textContent=li.textContent;items.forEach(x=>x.setAttribute('aria-selected',x===li));kp.classList.add('ok');open(false);btn.focus()};
+  btn.addEventListener('click',()=>open(list.hidden));
+  items.forEach(li=>li.addEventListener('click',()=>choose(li)));
+  list.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){act=Math.min(items.length-1,act+1);mark();e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);mark();e.preventDefault()}else if(e.key==='Enter'||e.key===' '){if(items[act])choose(items[act]);e.preventDefault()}else if(e.key==='Escape'){open(false);btn.focus()}});
+  document.addEventListener('click',e=>{if(!kp.contains(e.target))open(false)});
+});
+
+/* chapters */
+const chs=[{id:'intro',n:'Intro'},{id:'facts',n:'Lineup'},...shows.map((s,i)=>({id:'show-'+(i+1),n:String(i+1).padStart(2,'0')})),{id:'results',n:'Results'}];
+$('rail').innerHTML=chs.map(c=>`<li><a href="#${c.id}" data-id="${c.id}">${c.n}</a></li>`).join('');
+let curId=null;
+function pick(){
+  const mob=matchMedia('(max-width:860px)').matches,top=mob?$('main').offsetTop-scrollY+0:0;
+  const band=mob?40+innerHeight*.44:0,mid=(band+innerHeight)/2;
+  let id=chs[0].id;for(const c of chs){const r=$(c.id).getBoundingClientRect();if(r.top<=mid){id=c.id}}
+  if(id===curId)return;curId=id;
+  const k=chs.findIndex(c=>c.id===id),si=id.startsWith('show-')?+id.slice(5)-1:-1;
+  document.querySelectorAll('.rail a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  $('tbl').textContent=si>=0?shows[si].title:'EFG Prime Time';
+  $('tbn').textContent=si>=0?`${si+1}/${shows.length}`:chs[k].n;
+  $('tbar').style.width=(k/(chs.length-1)*100)+'%';
+  if(si>=0)tune(si,si+1,shows[si].title);else tune(id,k,id);
+}
+let tick=0;addEventListener('scroll',()=>{if(!tick){tick=requestAnimationFrame(()=>{tick=0;pick()})}},{passive:true});
+addEventListener('resize',pick);pick();
+score();
+}
+</script>
+</body>
+</html>
